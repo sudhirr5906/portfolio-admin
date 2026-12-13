@@ -1,12 +1,5 @@
-import type { NextConfig } from "next";
 
-const apiOrigin = (() => {
-  try {
-    return new URL(process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1");
-  } catch {
-    return null;
-  }
-})();
+import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
@@ -25,16 +18,22 @@ const nextConfig: NextConfig = {
         hostname: "127.0.0.1",
         pathname: "/uploads/**",
       },
-      ...(apiOrigin
-        ? [
-            {
-              protocol: apiOrigin.protocol.replace(":", "") as "http" | "https",
-              hostname: apiOrigin.hostname,
-              pathname: "/uploads/**",
-            },
-          ]
-        : []),
+      {
+        protocol: "https",
+        hostname: "portfolio-backend-ww4x.onrender.com",
+        pathname: "/uploads/**",
+      },
     ],
+  },
+
+  async rewrites() {
+    return [
+      {
+        source: "/api/:path*",
+        destination:
+          "https://portfolio-backend-ww4x.onrender.com/api/:path*",
+      },
+    ];
   },
 };
 
